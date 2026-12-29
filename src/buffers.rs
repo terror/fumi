@@ -1,0 +1,129 @@
+use super::*;
+
+#[derive(Clone, Default)]
+pub(crate) struct Buffers(Rc<RefCell<BTreeMap<usize, Buffer>>>);
+
+impl Buffers {
+  fn close(&self, id: usize) {
+    self.0.borrow_mut().remove(&id);
+  }
+
+  fn create(&self, text: &str) -> usize {
+    let mut buffers = self.0.borrow_mut();
+
+    let id = buffers.last_key_value().map_or(0, |(id, _)| id + 1);
+
+    buffers.insert(id, Buffer::new(text));
+
+    id
+  }
+
+  pub(crate) fn package(&self) -> Package {
+    let [
+      changed,
+      checkpoint,
+      close,
+      column,
+      create,
+      find,
+      find_back,
+      length,
+      line,
+      line_count,
+      line_end,
+      line_of,
+      line_start,
+      next,
+      position,
+      previous,
+      redo,
+      replace,
+      save,
+      slice,
+      undo,
+    ] = [(); 21].map(|()| self.clone());
+
+    Package::new("fumi/buffer", include_str!("../lisp/fumi/buffer.fy"))
+      .function("buffer-changed", move |id: usize| {
+        changed.with(id, |buffer| buffer.is_changed())
+      })
+      .function("buffer-checkpoint", move |id: usize| {
+        checkpoint.with(id, Buffer::checkpoint)
+      })
+      .function("buffer-close", move |id: usize| close.close(id))
+      .function("buffer-column", move |id: usize, position: usize| {
+        column.with(id, |buffer| buffer.column(position))
+      })
+      .function("buffer-create", move |text: String| create.create(&text))
+      .function(
+        "buffer-find",
+        move |id: usize, text: String, position: usize| {
+          find.with(id, |buffer| buffer.find(&text, position))
+        },
+      )
+      .function(
+        "buffer-find-back",
+        move |id: usize, text: String, position: usize| {
+          find_back.with(id, |buffer| buffer.find_back(&text, position))
+        },
+      )
+      .function("buffer-length", move |id: usize| {
+        length.with(id, |buffer| buffer.length())
+      })
+      .function("buffer-line", move |id: usize, number: usize| {
+        line.with(id, |buffer| buffer.line(number))
+      })
+      .function("buffer-line-count", move |id: usize| {
+        line_count.with(id, |buffer| buffer.line_count())
+      })
+      .function("buffer-line-end", move |id: usize, line: usize| {
+        line_end.with(id, |buffer| buffer.line_end(line))
+      })
+      .function("buffer-line-of", move |id: usize, position: usize| {
+        line_of.with(id, |buffer| buffer.line_of(position))
+      })
+      .function("buffer-line-start", move |id: usize, line: usize| {
+        line_start.with(id, |buffer| buffer.line_start(line))
+      })
+      .function("buffer-next", move |id: usize, position: usize| {
+        next.with(id, |buffer| buffer.next(position))
+      })
+      .function(
+        "buffer-position",
+        move |id: usize, line: usize, column: usize| {
+          position.with(id, |buffer| buffer.position(line, column))
+        },
+      )
+      .function("buffer-previous", move |id: usize, position: usize| {
+        previous.with(id, |buffer| buffer.previous(position))
+      })
+      .function("buffer-redo", move |id: usize| redo.with(id, Buffer::redo))
+      .function(
+        "buffer-replace",
+        move |id: usize, start: usize, end: usize, text: String| {
+          replace.with(id, |buffer| buffer.replace(start, end, &text))
+        },
+      )
+      .function("buffer-save", move |id: usize| save.with(id, Buffer::save))
+      .function(
+        "buffer-slice",
+        move |id: usize, start: usize, end: usize| {
+          slice.with(id, |buffer| buffer.slice(start, end))
+        },
+      )
+      .function("buffer-undo", move |id: usize| undo.with(id, Buffer::undo))
+  }
+
+  fn with<T>(
+    &self,
+    id: usize,
+    use_buffer: impl FnOnce(&mut Buffer) -> T,
+  ) -> Result<T, String> {
+    self
+      .0
+      .borrow_mut()
+      .get_mut(&id)
+      .map(use_buffer)
+      .ok_or_else(|| format!("there is no buffer {id}"))
+  }
+}

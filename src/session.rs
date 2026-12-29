@@ -505,7 +505,7 @@ mod tests {
 
     let screen = test.session.draw(200, 1).to_string();
 
-    assert_eq!(screen, format!("`{}/` is a folder\n", test.folder));
+    assert_eq!(screen, format!("`{}` is a folder\n", test.folder.join("")));
   }
 
   #[test]

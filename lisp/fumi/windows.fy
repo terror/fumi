@@ -85,18 +85,18 @@
         first: (without node.first id)
         second: (without node.second id))))
 
-(define (split beside?)
+(define (divide beside?)
   (set! newest (+ newest 1))
   (set! layout (swap layout focus (Split beside? focus newest)))
   (leave newest))
 
 ; shows the document in two windows, one above the other
 (define (split-below)
-  (split false))
+  (divide false))
 
 ; shows the document in two windows, side by side
 (define (split-right)
-  (split true))
+  (divide true))
 
 ; goes to the next window
 (define (other-window)

@@ -75,6 +75,18 @@ which runs when the editor starts:
     keys: (with-key {} "tab" (fn () (edit.insert "    ")))))
 ```
 
+[fumi-modes](https://github.com/terror/fumi-modes) has this one and others, such
+as Python, Go and shell. `fy add` puts a
+[package](https://github.com/terror/fy/blob/master/docs/language/packages.md) like
+it in your folder. The command comes from `cargo install fy-cli`:
+
+```bash
+cd ~/.config/fumi
+fy add https://github.com/terror/fumi-modes
+```
+
+Then `(import fumi-modes)` in `init.fy` turns it on.
+
 A mode says how one kind of file looks, and which keys work differently in it.
 Other files in that folder can be imported, so `(import work)` loads
 `~/.config/fumi/work.fy`. A mistake shows up on the last line and never stops

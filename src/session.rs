@@ -152,12 +152,15 @@ impl Session {
 
     if let Some(folder) = folder.clone() {
       vm.loader(move |module| {
-        fs::read_to_string(folder.join(format!("{module}.fy"))).map_err(
-          |error| match error.kind() {
-            io::ErrorKind::NotFound => fy::Error::undefined_module(module),
-            _ => fy::Error::unreadable_module(module, error),
-          },
-        )
+        let name = format!("{module}.fy");
+
+        let path = [folder.join(&name), folder.join(".fy").join(&name)]
+          .into_iter()
+          .find(|path| path.exists())
+          .ok_or_else(|| fy::Error::undefined_module(module))?;
+
+        fs::read_to_string(path)
+          .map_err(|error| fy::Error::unreadable_module(module, error))
       });
     }
 
@@ -303,7 +306,10 @@ mod tests {
         Utf8PathBuf::from_path_buf(tempdir.path().to_owned()).unwrap();
 
       for (name, contents) in files {
-        fs::write(folder.join(name), contents).unwrap();
+        let path = folder.join(name);
+
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, contents).unwrap();
       }
 
       Self {
@@ -595,6 +601,25 @@ mod tests {
     let screen = test.session.draw(200, 1).to_string();
 
     assert_eq!(screen, format!("`{}` is a folder\n", test.folder.join("")));
+  }
+
+  #[test]
+  fn packages() {
+    Test::new(&[
+      ("init.fy", "(import foo/bar)"),
+      (
+        ".fy/foo/bar.fy",
+        "(import fumi/edit) (export) (edit.insert \"baz\")",
+      ),
+    ])
+    .screen(indoc! {"
+      | 1 baz
+      |
+      |
+      |
+      | scratch +                    text  1:4
+      |
+    "});
   }
 
   #[test]

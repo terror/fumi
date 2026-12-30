@@ -50,9 +50,12 @@ impl Buffers {
     ] = [(); 24].map(|()| self.clone());
 
     Package::new("fumi/buffer", include_str!("../lisp/fumi/buffer.fy"))
-      .function("buffer-anchor", move |id: usize, position: usize| {
-        anchor.with(id, |buffer| buffer.anchor(position))
-      })
+      .function(
+        "buffer-anchor",
+        move |id: usize, position: usize, is_after: bool| {
+          anchor.with(id, |buffer| buffer.anchor(position, is_after))
+        },
+      )
       .function("buffer-anchored", move |id: usize, anchor: usize| {
         anchored.with(id, |buffer| buffer.anchored(anchor))
       })

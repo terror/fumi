@@ -24,9 +24,10 @@
   slice
   undo)
 
-; remembers a position, which then moves along with the text around it
-(define (anchor buffer position)
-  (buffer-anchor buffer position))
+; remembers a position, which then moves along with the text around it. text
+; written right there goes behind it, or in front with `after?: true`
+(define (anchor buffer position after?: false)
+  (buffer-anchor buffer position after?))
 
 ; where an anchor is now, or `nil` if it was released
 (define (anchored buffer anchor)

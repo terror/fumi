@@ -13,6 +13,7 @@
 (import fumi/move)
 (import fumi/prompt only: [ask])
 (import fumi/search only: [search search-back])
+(import fumi/shell)
 (import fumi/windows)
 (import fy/files)
 (import fy/path)
@@ -121,14 +122,17 @@
    "page-down": move.page-down
    "page-up": move.page-up
    "paste": edit.paste
+   "pipe": shell.ask-pipe
    "redo": edit.redo
    "save": save
    "save-as": save-as
    "search": search
    "search-back": search-back
    "set-mark": edit.set-mark
+   "shell": shell.ask-shell
    "split-below": windows.split-below
    "split-right": windows.split-right
+   "stop": shell.stop
    "switch": switch
    "undo": edit.undo
    "up": move.up})

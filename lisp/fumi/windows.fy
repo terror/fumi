@@ -1,7 +1,13 @@
 (import fumi/buffer)
 (import fumi/editor only: [current open-documents say show-document])
 
-(export close-window only-window other-window places split-below split-right)
+(export beside
+  close-window
+  only-window
+  other-window
+  places
+  split-below
+  split-right)
 
 ; where a window was when you left it, as anchors that follow the text
 (struct View buffer point mark top)
@@ -27,7 +33,8 @@
     (put views id
       (View
         content
-        (anchor document.point)
+        (buffer.anchor content document.point
+          after?: (= document.point (buffer.length content)))
         (anchor document.mark)
         (anchor (buffer.line-start content document.top))))))
 
@@ -106,6 +113,16 @@
   (unless (= next focus)
     (leave focus)
     (enter next)))
+
+; does something in another window, which it opens if there is none
+(define (beside action)
+  (define old focus)
+  (when (= (after old) old)
+    (split-below))
+  (other-window)
+  (action)
+  (leave focus)
+  (enter old))
 
 ; closes the window you are in, but not its document
 (define (close-window)

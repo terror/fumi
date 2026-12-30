@@ -14,16 +14,24 @@
   title
   update)
 
-(struct Document buffer path: nil mode: nil point: 0 mark: nil top: 0 goal: nil)
+(struct Document
+  buffer
+  path: nil
+  name: nil
+  mode: nil
+  point: 0
+  mark: nil
+  top: 0
+  goal: nil)
 
 (define documents [])
 
 (define note "")
 
 ; makes a document from some text and shows it
-(define (add-document text path: nil)
+(define (add-document text path: nil name: nil)
   (define document
-    (Document (buffer.create text) path: mode: (mode-for path)))
+    (Document (buffer.create text) path: name: mode: (mode-for path)))
   (set! documents [document & documents]))
 
 ; the document you are looking at
@@ -62,7 +70,10 @@
 
 ; the short name of a document
 (define (title document)
-  (if (nil? document.path) "scratch" (path.name document.path)))
+  (cond
+    document.path => (path.name document.path)
+    document.name => document.name
+    else => "scratch"))
 
 ; changes what is known about the current document
 (macro (update change ...)

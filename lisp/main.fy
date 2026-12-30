@@ -20,6 +20,7 @@
 (import fumi/move)
 (import fumi/prompt only: [active? ask press])
 (import fumi/search only: [search search-back])
+(import fumi/shell)
 #;(allow unused-import)
 (import fumi/theme only: [set-style style])
 (import fumi/view)
@@ -29,16 +30,20 @@
 
 (define typing false)
 
+(define (leave)
+  (shell.stop-all)
+  (quit-now))
+
 (define (quit)
   (define changed
     (filter (open-documents)
       (fn (document) (buffer.changed? document.buffer))))
   (if (empty? changed)
-    (quit-now)
+    (leave)
     (ask "quit without saving {(join (map changed title) ", ")}? (y/n) "
       (fn (answer)
         (when (= answer "y")
-          (quit-now))))))
+          (leave))))))
 
 ; asks for some code and shows its value
 (define (ask-code)
@@ -82,6 +87,13 @@
   (step)
   (edit.insert (replace (replace text "\r\n" "\n") "\r" "\n")))
 
+; whether to call `on-tick` again soon
+(define (waiting?)
+  (shell.busy?))
+
+(define (on-tick)
+  (shell.tick))
+
 (define (draw width height)
   (view.show width height))
 
@@ -91,7 +103,8 @@
 (add-commands {quit: run: ask-code})
 
 (for ([keys command]
-       [["alt-:" ask-code]
+       [["alt-!" shell.ask-shell]
+        ["alt-:" ask-code]
         ["alt-<" move.buffer-start]
         ["alt->" move.buffer-end]
         ["alt-b" move.backward-word]
@@ -101,11 +114,13 @@
         ["alt-v" move.page-up]
         ["alt-w" edit.copy-region]
         ["alt-x" ask-command]
+        ["alt-|" shell.ask-pipe]
         ["backspace" edit.delete-backward]
         ["ctrl-/" edit.undo]
         ["ctrl-_" edit.undo]
         ["ctrl-a" move.line-start]
         ["ctrl-b" move.backward]
+        ["ctrl-c" shell.stop]
         ["ctrl-d" edit.delete-forward]
         ["ctrl-e" move.line-end]
         ["ctrl-f" move.forward]

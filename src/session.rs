@@ -9,6 +9,7 @@ const SCRIPTS: &[(&str, &str)] = &[
   ("fumi/move", include_str!("../lisp/fumi/move.fy")),
   ("fumi/prompt", include_str!("../lisp/fumi/prompt.fy")),
   ("fumi/search", include_str!("../lisp/fumi/search.fy")),
+  ("fumi/shell", include_str!("../lisp/fumi/shell.fy")),
   ("fumi/theme", include_str!("../lisp/fumi/theme.fy")),
   ("fumi/view", include_str!("../lisp/fumi/view.fy")),
   ("fumi/windows", include_str!("../lisp/fumi/windows.fy")),
@@ -72,6 +73,19 @@ impl Session {
 
   pub(crate) fn is_finished(&self) -> bool {
     self.is_finished.get()
+  }
+
+  pub(crate) fn is_waiting(&mut self) -> bool {
+    self
+      .vm
+      .scope(|scope| {
+        let waiting = scope.global("waiting?")?;
+
+        let is_waiting = scope.call(waiting, &[])?;
+
+        scope.extract::<bool>(is_waiting)
+      })
+      .unwrap_or_default()
   }
 
   pub(crate) fn key(&mut self, key: &Key) {
@@ -179,10 +193,6 @@ impl Session {
     self.call("on-paste", &[Some(text)]);
   }
 
-  pub(crate) fn poll(&mut self) {
-    self.vm.poll();
-  }
-
   fn report(&mut self, result: fy::Result) {
     let message = match result {
       Err(error) => Some(Self::message(&error)),
@@ -237,6 +247,14 @@ impl Session {
         scope.value(end)
       })
       .function("text-width", |text: String| functions::width(&text))
+  }
+
+  pub(crate) fn tick(&mut self) {
+    self.vm.poll();
+
+    if self.is_waiting() {
+      self.call("on-tick", &[]);
+    }
   }
 }
 
@@ -332,6 +350,14 @@ mod tests {
 
       self
     }
+
+    fn wait(mut self) -> Self {
+      while self.session.is_waiting() {
+        self.session.tick();
+      }
+
+      self
+    }
   }
 
   #[test]
@@ -354,7 +380,7 @@ mod tests {
       .unwrap();
 
     while !matches!(client.events.try_recv(), Ok(live::Event::Done { .. })) {
-      test.session.poll();
+      test.session.tick();
     }
 
     test.screen(indoc! {"
@@ -706,6 +732,106 @@ mod tests {
         |
         | foo +                        text  1:7
         |search: baz
+      "});
+  }
+
+  #[test]
+  fn shell() {
+    Test::new(&[])
+      .text("foo")
+      .keys("alt-!")
+      .text("echo bar")
+      .keys("enter")
+      .wait()
+      .text("x")
+      .screen(indoc! {"
+        | 1 foox
+        |
+        | scratch +                    text  1:5
+        | 4
+        | *echo bar*                   text  4:1
+        |
+      "})
+      .keys("alt-!")
+      .text("echo bar")
+      .keys("enter")
+      .wait()
+      .keys("ctrl-x o ctrl-x 1")
+      .screen(indoc! {"
+        | 1 $ echo bar
+        | 2 bar
+        | 3 [ended with 0]
+        | 4
+        | *echo bar*                   text  4:1
+        |
+      "})
+      .keys("ctrl-c")
+      .screen(indoc! {"
+        | 1 $ echo bar
+        | 2 bar
+        | 3 [ended with 0]
+        | 4
+        | *echo bar*                   text  4:1
+        |nothing is running
+      "});
+  }
+
+  #[cfg(unix)]
+  #[test]
+  fn shell_pipe() {
+    Test::new(&[("foo", "b\na\n")])
+      .open("foo")
+      .keys("alt-|")
+      .text("sort")
+      .keys("enter")
+      .screen(indoc! {"
+        | 1 a
+        | 2 b
+        | 3
+        |
+        | foo +                        text  3:1
+        |
+      "})
+      .keys("alt-|")
+      .text("echo bar >&2; false")
+      .keys("enter")
+      .screen(indoc! {"
+        | 1 a
+        | 2 b
+        | 3
+        |
+        | foo +                        text  3:1
+        |`echo bar >&2; false` failed: bar
+      "});
+  }
+
+  #[cfg(unix)]
+  #[test]
+  fn shell_stop() {
+    Test::new(&[])
+      .keys("alt-!")
+      .text("sleep 60; :")
+      .keys("enter ctrl-c")
+      .wait()
+      .screen(indoc! {"
+        | 1
+        |
+        | scratch                      text  1:1
+        | 3
+        | *sleep 60; :*                text  3:1
+        |`sleep 60; :` stopped
+      "})
+      .keys("alt-!")
+      .text("sleep 60; :")
+      .keys("enter ctrl-x o ctrl-x k")
+      .wait()
+      .screen(indoc! {"
+        | 1
+        |
+        | scratch                      text  1:1
+        | 1
+        | scratch                      text  1:1
+        |
       "});
   }
 

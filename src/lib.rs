@@ -1,4 +1,5 @@
 use {
+  anchor::Anchor,
   arguments::Arguments,
   buffer::Buffer,
   buffers::Buffers,
@@ -42,6 +43,7 @@ use {
   unicode_width::UnicodeWidthStr,
 };
 
+mod anchor;
 mod arguments;
 mod buffer;
 mod buffers;
@@ -63,6 +65,6 @@ pub use functions::run;
 #[cfg(test)]
 use std::iter;
 
-const LIVE_INTERVAL: Duration = Duration::from_millis(50);
+const TICK: Duration = Duration::from_millis(50);
 
 type Result<T = (), E = Error> = std::result::Result<T, E>;

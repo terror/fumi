@@ -35,8 +35,14 @@ cargo install --git https://github.com/terror/fumi
 | `ctrl-/`, `alt-/` | undo, redo |
 | `ctrl-s`, `ctrl-r` | search forward, search back |
 | `alt-x` | run a command by name, with `tab` to complete it |
+| `alt-!`, `ctrl-c` | run a shell command, stop it |
+| `alt-\|` | put what is selected, or everything, through a shell command |
 | `alt-:` | run some code |
 | `ctrl-g` | never mind |
+
+A shell command runs in the folder of the file you are looking at. Its output
+shows up in another window while you go on writing. `alt-|` waits for the
+command, so use it for quick ones such as `sort`.
 
 ## Changing it
 

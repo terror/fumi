@@ -40,10 +40,10 @@ impl Arguments {
         .draw(session.draw(size.0.into(), size.1.into()))
         .context(error::Terminal)?;
 
-      if self.live.is_some()
-        && !event::poll(LIVE_INTERVAL).context(error::Terminal)?
+      if (self.live.is_some() || session.is_waiting())
+        && !event::poll(TICK).context(error::Terminal)?
       {
-        session.poll();
+        session.tick();
         continue;
       }
 

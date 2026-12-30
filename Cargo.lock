@@ -511,8 +511,9 @@ dependencies = [
 
 [[package]]
 name = "fy"
-version = "0.3.0"
-source = "git+https://github.com/terror/fy#54f7bd001362c0b89ec64385ec0de1d22a277481"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "54a17aacf1be2bee6178fcff574504794bbbe43b005d92f5f5c0cb571dc63119"
 dependencies = [
  "fy-runtime",
  "fy-std",
@@ -520,8 +521,9 @@ dependencies = [
 
 [[package]]
 name = "fy-bytecode"
-version = "0.3.0"
-source = "git+https://github.com/terror/fy#54f7bd001362c0b89ec64385ec0de1d22a277481"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b92c028f0048435f35d230bd162429329698afe133ed02fe8aba3c09d5578f73"
 dependencies = [
  "fy-syntax",
  "snafu",
@@ -529,8 +531,9 @@ dependencies = [
 
 [[package]]
 name = "fy-compiler"
-version = "0.3.0"
-source = "git+https://github.com/terror/fy#54f7bd001362c0b89ec64385ec0de1d22a277481"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9165c5da7cdaaa30748e8cd46aaf8a7bdbc5443c85aa18f92aac014ecc21ed34"
 dependencies = [
  "fy-bytecode",
  "fy-syntax",
@@ -540,8 +543,9 @@ dependencies = [
 
 [[package]]
 name = "fy-jit"
-version = "0.3.0"
-source = "git+https://github.com/terror/fy#54f7bd001362c0b89ec64385ec0de1d22a277481"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e751f1e56048d31ef90181c4b55beb07502b2678099c42c485c21150eeba9891"
 dependencies = [
  "bytemuck",
  "cranelift-codegen",
@@ -554,8 +558,9 @@ dependencies = [
 
 [[package]]
 name = "fy-runtime"
-version = "0.3.0"
-source = "git+https://github.com/terror/fy#54f7bd001362c0b89ec64385ec0de1d22a277481"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c6b331b7bbd626be53d2df7f3fc91071d203bba94cee03638c7eb1df713ae247"
 dependencies = [
  "bytemuck",
  "fy-bytecode",
@@ -568,8 +573,9 @@ dependencies = [
 
 [[package]]
 name = "fy-std"
-version = "0.3.0"
-source = "git+https://github.com/terror/fy#54f7bd001362c0b89ec64385ec0de1d22a277481"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8f27b676b2279e4d6901079b938027446bccffed1c33e1c71700466b79150c4d"
 dependencies = [
  "fy-runtime",
  "regex",
@@ -579,8 +585,9 @@ dependencies = [
 
 [[package]]
 name = "fy-syntax"
-version = "0.3.0"
-source = "git+https://github.com/terror/fy#54f7bd001362c0b89ec64385ec0de1d22a277481"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "38d472632b5ac86072ab06a47cb70dc6eb3c30b6e531660b5b56c0ed11e996d5"
 dependencies = [
  "rowan",
  "snafu",

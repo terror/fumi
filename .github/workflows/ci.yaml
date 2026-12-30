@@ -52,7 +52,7 @@ jobs:
         cache-all-crates: true
 
     - name: Install fy
-      run: cargo install --git https://github.com/terror/fy --locked fy-cli
+      run: cargo install --locked fy-cli@0.4.0
 
     - name: Format
       run: fy fmt --check lisp/main.fy lisp/fumi/*.fy

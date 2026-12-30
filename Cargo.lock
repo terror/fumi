@@ -511,9 +511,9 @@ dependencies = [
 
 [[package]]
 name = "fy"
-version = "0.4.0"
+version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "54a17aacf1be2bee6178fcff574504794bbbe43b005d92f5f5c0cb571dc63119"
+checksum = "d6bec00abe40c32bf43069636bddd714430758ab4697048ce7bd1fd8dd951809"
 dependencies = [
  "fy-live",
  "fy-runtime",
@@ -522,9 +522,9 @@ dependencies = [
 
 [[package]]
 name = "fy-bytecode"
-version = "0.4.0"
+version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b92c028f0048435f35d230bd162429329698afe133ed02fe8aba3c09d5578f73"
+checksum = "6bc3087c07209b794da582be9883d06d00de479e00bd17d76666e58fd315f576"
 dependencies = [
  "fy-syntax",
  "snafu",
@@ -532,9 +532,9 @@ dependencies = [
 
 [[package]]
 name = "fy-compiler"
-version = "0.4.0"
+version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9165c5da7cdaaa30748e8cd46aaf8a7bdbc5443c85aa18f92aac014ecc21ed34"
+checksum = "044593d43632f58640722b597867334337d7b4628ebc86238994fb7bb0cd3bd8"
 dependencies = [
  "fy-bytecode",
  "fy-syntax",
@@ -544,9 +544,9 @@ dependencies = [
 
 [[package]]
 name = "fy-jit"
-version = "0.4.0"
+version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e751f1e56048d31ef90181c4b55beb07502b2678099c42c485c21150eeba9891"
+checksum = "b807cac543ef4ff1fafe60f35b06dc83500d63141c67ce7c0956bc318c189a7d"
 dependencies = [
  "bytemuck",
  "cranelift-codegen",
@@ -559,9 +559,9 @@ dependencies = [
 
 [[package]]
 name = "fy-live"
-version = "0.4.0"
+version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b5698c33af5bab0f718e30d4a0e6768b98414908f954de32191e5e5cfabb59a4"
+checksum = "1bace1bbc8dcef64470726bf130e0210481c871ef92f0298792354eab04676df"
 dependencies = [
  "camino",
  "fy-runtime",
@@ -574,9 +574,9 @@ dependencies = [
 
 [[package]]
 name = "fy-runtime"
-version = "0.4.0"
+version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c6b331b7bbd626be53d2df7f3fc91071d203bba94cee03638c7eb1df713ae247"
+checksum = "7f134d7efae8441eb5fc555b3fcbcb8fdf6116b9170904dcdafe24188474db98"
 dependencies = [
  "bytemuck",
  "fy-bytecode",
@@ -590,21 +590,22 @@ dependencies = [
 
 [[package]]
 name = "fy-std"
-version = "0.4.0"
+version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8f27b676b2279e4d6901079b938027446bccffed1c33e1c71700466b79150c4d"
+checksum = "3f4d3ce7ee8ec7e3df825122e5c6b57a9986fb13007c365cb1f653dbb0446bc6"
 dependencies = [
  "fy-runtime",
  "regex",
+ "rustix",
  "serde",
  "serde_json",
 ]
 
 [[package]]
 name = "fy-syntax"
-version = "0.4.0"
+version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "38d472632b5ac86072ab06a47cb70dc6eb3c30b6e531660b5b56c0ed11e996d5"
+checksum = "893414a6145c6149b290c3afabc829bfd1936aa04f7608a7ce51db941a4662b6"
 dependencies = [
  "rowan",
  "serde",

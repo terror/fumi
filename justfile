@@ -9,7 +9,11 @@ default:
   just --list
 
 [group: 'check']
-ci: clippy forbid fmt-check test
+ci: check clippy forbid fmt-check test
+
+[group: 'check']
+check:
+  ./bin/check
 
 [group: 'check']
 clippy:
@@ -18,12 +22,11 @@ clippy:
 [group: 'format']
 fmt:
   cargo fmt
-  fy fmt lisp/main.fy lisp/fumi/*.fy
+  fy fmt lisp
 
 [group: 'format']
 fmt-check:
   cargo fmt -- --check
-  fy fmt --check lisp/main.fy lisp/fumi/*.fy
 
 [group: 'check']
 forbid:

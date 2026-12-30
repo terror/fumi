@@ -8,6 +8,8 @@
 
 (struct Split beside? first second)
 
+(struct Place document focused? x y width height)
+
 (define focus 0)
 
 (define newest 0)
@@ -124,12 +126,13 @@
 (define (place node x y width height)
   (cond
     (not (Split? node)) =>
-      [{document: (if (= node focus) (current) (seen node))
-        focused?: (= node focus)
-        x:
-        y:
-        width:
-        height:}]
+      [(Place
+         (if (= node focus) (current) (seen node))
+         (= node focus)
+         x
+         y
+         width
+         height)]
     node.beside? =>
       (let (left (div (- width 1) 2))
         (append

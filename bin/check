@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+NAMES=$(
+  rg --multiline --no-filename --no-line-number --only-matching --replace '$1' \
+    '\.(?:raw_)?function\(\s*"([^"]+)"' src | paste -sd, -
+)
+
+fy fmt --check lisp
+fy check --define "$NAMES" lisp

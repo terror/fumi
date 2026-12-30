@@ -20,9 +20,11 @@ impl Drop for Tty {
 
 impl Tty {
   pub(crate) fn draw(&mut self, screen: Screen) -> io::Result<()> {
-    screen.paint(&self.screen, &mut self.output)?;
+    if screen != self.screen {
+      screen.paint(&self.screen, &mut self.output)?;
 
-    self.screen = screen;
+      self.screen = screen;
+    }
 
     Ok(())
   }

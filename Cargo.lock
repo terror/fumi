@@ -515,6 +515,7 @@ version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "54a17aacf1be2bee6178fcff574504794bbbe43b005d92f5f5c0cb571dc63119"
 dependencies = [
+ "fy-live",
  "fy-runtime",
  "fy-std",
 ]
@@ -557,6 +558,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "fy-live"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b5698c33af5bab0f718e30d4a0e6768b98414908f954de32191e5e5cfabb59a4"
+dependencies = [
+ "camino",
+ "fy-runtime",
+ "fy-syntax",
+ "getrandom",
+ "serde",
+ "serde_json",
+ "snafu",
+]
+
+[[package]]
 name = "fy-runtime"
 version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -568,6 +584,7 @@ dependencies = [
  "fy-jit",
  "fy-syntax",
  "indexmap",
+ "serde",
  "snafu",
 ]
 
@@ -590,6 +607,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "38d472632b5ac86072ab06a47cb70dc6eb3c30b6e531660b5b56c0ed11e996d5"
 dependencies = [
  "rowan",
+ "serde",
  "snafu",
 ]
 
@@ -998,6 +1016,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9"
 dependencies = [
  "serde_core",
+ "serde_derive",
 ]
 
 [[package]]

@@ -22,6 +22,12 @@ pub(crate) struct Session {
 }
 
 impl Session {
+  pub(crate) fn attach(&mut self, path: &Utf8Path) -> Result {
+    fy::live::attach(&mut self.vm, path)?;
+
+    Ok(())
+  }
+
   fn call(&mut self, name: &str, arguments: &[Option<&str>]) {
     let result = self.vm.scope(|scope| {
       let function = scope.global(name)?;
@@ -173,6 +179,10 @@ impl Session {
     self.call("on-paste", &[Some(text)]);
   }
 
+  pub(crate) fn poll(&mut self) {
+    self.vm.poll();
+  }
+
   fn report(&mut self, result: fy::Result) {
     let message = match result {
       Err(error) => Some(Self::message(&error)),
@@ -233,7 +243,11 @@ impl Session {
 #[cfg(test)]
 mod tests {
   use {
-    super::*, indoc::indoc, pretty_assertions::assert_eq, tempfile::TempDir,
+    super::*,
+    fy::live::{self, Client, Request},
+    indoc::indoc,
+    pretty_assertions::assert_eq,
+    tempfile::TempDir,
   };
 
   struct Test {
@@ -318,6 +332,39 @@ mod tests {
 
       self
     }
+  }
+
+  #[test]
+  fn attaching() {
+    let mut test = Test::new(&[]);
+
+    let path = test.folder.join("foo");
+
+    test.session.attach(&path).unwrap();
+
+    let client = Client::connect(&path).unwrap();
+
+    client
+      .requests
+      .send(Request::Evaluate {
+        call: None,
+        name: "foo".into(),
+        source: "(edit.insert \"bar\")".into(),
+      })
+      .unwrap();
+
+    while !matches!(client.events.try_recv(), Ok(live::Event::Done { .. })) {
+      test.session.poll();
+    }
+
+    test.screen(indoc! {"
+      | 1 bar
+      |
+      |
+      |
+      | scratch +                    text  1:4
+      |
+    "});
   }
 
   #[test]

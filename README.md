@@ -73,3 +73,16 @@ A mode says how one kind of file looks, and which keys work differently in it.
 Other files in that folder can be imported, so `(import work)` loads
 `~/.config/fumi/work.fy`. A mistake shows up on the last line and never stops
 the editor.
+
+## Changing it from outside
+
+```bash
+fumi --live fumi.live foo.rs
+```
+
+While that runs, `fy attach fumi.live` in another terminal gives you a prompt
+inside the editor, and what you run there shows up on the screen. If a script
+fails while you are attached, the editor waits: look around, define the function
+again, and `:retry` carries on. The
+[guide](https://github.com/terror/fy/blob/master/docs/embedding/live.md) has the
+rest. The `fy` command comes from `cargo install fy-cli`.

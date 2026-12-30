@@ -5,6 +5,12 @@ use super::*;
 pub(crate) struct Arguments {
   #[arg(help = "Load `init.fy` from <FOLDER>", long, value_name = "FOLDER")]
   config: Option<Utf8PathBuf>,
+  #[arg(
+    help = "Let `fy attach <FILE>` reach the editor while it runs",
+    long,
+    value_name = "FILE"
+  )]
+  live: Option<Utf8PathBuf>,
   #[arg(help = "Open <PATH>", value_name = "PATH")]
   paths: Vec<Utf8PathBuf>,
 }
@@ -19,6 +25,10 @@ impl Arguments {
   pub(crate) fn run(self) -> Result {
     let mut session = Session::new(self.config())?;
 
+    if let Some(path) = &self.live {
+      session.attach(path)?;
+    }
+
     session.open(&self.paths);
 
     let mut tty = Tty::new().context(error::Terminal)?;
@@ -29,6 +39,13 @@ impl Arguments {
       tty
         .draw(session.draw(size.0.into(), size.1.into()))
         .context(error::Terminal)?;
+
+      if self.live.is_some()
+        && !event::poll(LIVE_INTERVAL).context(error::Terminal)?
+      {
+        session.poll();
+        continue;
+      }
 
       loop {
         match event::read().context(error::Terminal)? {

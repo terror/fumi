@@ -1,25 +1,30 @@
 use super::*;
 
 #[derive(Clone, Default)]
-pub(crate) struct Buffers(Rc<RefCell<BTreeMap<usize, Buffer>>>);
+pub(crate) struct Buffers {
+  buffers: Rc<RefCell<BTreeMap<usize, Buffer>>>,
+  next: Rc<Cell<usize>>,
+}
 
 impl Buffers {
   fn close(&self, id: usize) {
-    self.0.borrow_mut().remove(&id);
+    self.buffers.borrow_mut().remove(&id);
   }
 
   fn create(&self, text: &str) -> usize {
-    let mut buffers = self.0.borrow_mut();
+    let id = self.next.get();
 
-    let id = buffers.last_key_value().map_or(0, |(id, _)| id + 1);
+    self.next.set(id + 1);
 
-    buffers.insert(id, Buffer::new(text));
+    self.buffers.borrow_mut().insert(id, Buffer::new(text));
 
     id
   }
 
   pub(crate) fn package(&self) -> Package {
     let [
+      anchor,
+      anchored,
       changed,
       checkpoint,
       close,
@@ -37,13 +42,20 @@ impl Buffers {
       position,
       previous,
       redo,
+      release,
       replace,
       save,
       slice,
       undo,
-    ] = [(); 21].map(|()| self.clone());
+    ] = [(); 24].map(|()| self.clone());
 
     Package::new("fumi/buffer", include_str!("../lisp/fumi/buffer.fy"))
+      .function("buffer-anchor", move |id: usize, position: usize| {
+        anchor.with(id, |buffer| buffer.anchor(position))
+      })
+      .function("buffer-anchored", move |id: usize, anchor: usize| {
+        anchored.with(id, |buffer| buffer.anchored(anchor))
+      })
       .function("buffer-changed", move |id: usize| {
         changed.with(id, |buffer| buffer.is_changed())
       })
@@ -98,6 +110,9 @@ impl Buffers {
         previous.with(id, |buffer| buffer.previous(position))
       })
       .function("buffer-redo", move |id: usize| redo.with(id, Buffer::redo))
+      .function("buffer-release", move |id: usize, anchor: usize| {
+        release.release(id, anchor);
+      })
       .function(
         "buffer-replace",
         move |id: usize, start: usize, end: usize, text: String| {
@@ -114,13 +129,19 @@ impl Buffers {
       .function("buffer-undo", move |id: usize| undo.with(id, Buffer::undo))
   }
 
+  fn release(&self, id: usize, anchor: usize) {
+    if let Some(buffer) = self.buffers.borrow_mut().get_mut(&id) {
+      buffer.release(anchor);
+    }
+  }
+
   fn with<T>(
     &self,
     id: usize,
     use_buffer: impl FnOnce(&mut Buffer) -> T,
   ) -> Result<T, String> {
     self
-      .0
+      .buffers
       .borrow_mut()
       .get_mut(&id)
       .map(use_buffer)

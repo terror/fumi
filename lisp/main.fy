@@ -23,6 +23,7 @@
 #;(allow unused-import)
 (import fumi/theme only: [set-style style])
 (import fumi/view)
+(import fumi/windows)
 
 (define pending [])
 
@@ -117,6 +118,10 @@
         ["ctrl-space" edit.set-mark]
         ["ctrl-v" move.page-down]
         ["ctrl-w" edit.cut-region]
+        ["ctrl-x 0" windows.close-window]
+        ["ctrl-x 1" windows.only-window]
+        ["ctrl-x 2" windows.split-below]
+        ["ctrl-x 3" windows.split-right]
         ["ctrl-x b" switch]
         ["ctrl-x ctrl-c" quit]
         ["ctrl-x ctrl-f" visit]
@@ -124,6 +129,7 @@
         ["ctrl-x ctrl-w" save-as]
         ["ctrl-x h" edit.mark-all]
         ["ctrl-x k" close]
+        ["ctrl-x o" windows.other-window]
         ["ctrl-x u" edit.undo]
         ["ctrl-y" edit.paste]
         ["alt-/" edit.redo]

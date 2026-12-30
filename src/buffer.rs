@@ -2,11 +2,27 @@ use super::*;
 
 #[derive(Default)]
 pub(crate) struct Buffer {
+  anchors: BTreeMap<usize, usize>,
   history: History,
+  next_anchor: usize,
   text: Rope,
 }
 
 impl Buffer {
+  pub(crate) fn anchor(&mut self, position: usize) -> usize {
+    let id = self.next_anchor;
+
+    self.next_anchor += 1;
+
+    self.anchors.insert(id, self.clamp(position));
+
+    id
+  }
+
+  pub(crate) fn anchored(&self, id: usize) -> Option<usize> {
+    self.anchors.get(&id).copied()
+  }
+
   fn boundaries(&self, line: usize) -> impl DoubleEndedIterator<Item = usize> {
     self
       .line(line)
@@ -45,6 +61,10 @@ impl Buffer {
       .remove(*position..position + removed.chars().count());
 
     self.text.insert(*position, inserted);
+
+    for anchor in self.anchors.values_mut() {
+      *anchor = edit.shift(*anchor);
+    }
   }
 
   pub(crate) fn find(&self, text: &str, position: usize) -> Option<usize> {
@@ -110,8 +130,8 @@ impl Buffer {
 
   pub(crate) fn new(text: &str) -> Self {
     Self {
-      history: History::default(),
       text: Rope::from_str(text),
+      ..Self::default()
     }
   }
 
@@ -174,6 +194,10 @@ impl Buffer {
     edits.last().map(Edit::end)
   }
 
+  pub(crate) fn release(&mut self, id: usize) {
+    self.anchors.remove(&id);
+  }
+
   pub(crate) fn replace(
     &mut self,
     start: usize,
@@ -229,6 +253,27 @@ impl Buffer {
 #[cfg(test)]
 mod tests {
   use {super::*, pretty_assertions::assert_eq};
+
+  #[test]
+  fn anchors() {
+    let mut buffer = Buffer::new("foo bar");
+
+    let id = buffer.anchor(4);
+
+    buffer.replace(0, 3, "x");
+
+    assert_eq!(buffer.anchored(id), Some(2));
+
+    buffer.undo();
+
+    assert_eq!(buffer.anchored(id), Some(4));
+
+    buffer.release(id);
+
+    assert_eq!(buffer.anchored(id), None);
+    assert_eq!(buffer.anchor(9), 1);
+    assert_eq!(buffer.anchored(1), Some(7));
+  }
 
   #[test]
   fn boundaries() {

@@ -4,14 +4,22 @@ use super::*;
 pub(crate) struct Screen {
   cells: Vec<Glyph>,
   cursor: Option<(usize, usize)>,
+  region: Region,
   width: usize,
 }
 
 impl Screen {
-  fn index(&self, x: i64, y: i64) -> Option<usize> {
-    let x = usize::try_from(x).ok().filter(|x| *x < self.width)?;
+  pub(crate) fn clip(&mut self, region: Region) {
+    self.region = region;
+  }
 
-    let index = usize::try_from(y).ok()? * self.width + x;
+  fn index(&self, x: i64, y: i64) -> Option<usize> {
+    let (x, y) = self
+      .region
+      .absolute(x, y)
+      .filter(|(x, _)| *x < self.width)?;
+
+    let index = y * self.width + x;
 
     (index < self.cells.len()).then_some(index)
   }
@@ -20,6 +28,7 @@ impl Screen {
     Self {
       cells: vec![Glyph::default(); width * height],
       cursor: None,
+      region: Region::new(width, height),
       width,
     }
   }
@@ -148,6 +157,31 @@ impl Display for Screen {
 #[cfg(test)]
 mod tests {
   use {super::*, pretty_assertions::assert_eq};
+
+  #[test]
+  fn clip() {
+    let mut screen = Screen::new(6, 3);
+
+    screen.clip(Region {
+      height: 1,
+      width: 3,
+      x: 2,
+      y: 1,
+    });
+
+    for (x, y) in [(-1, 0), (0, 1), (0, -1)] {
+      screen.put((x, y), x, "abcde", Style::default());
+    }
+
+    screen.place_cursor(1, 0);
+
+    assert_eq!(screen.to_string(), "\n  bcd\n\n");
+    assert_eq!(screen.cursor, Some((3, 1)));
+
+    screen.place_cursor(3, 0);
+
+    assert_eq!(screen.cursor, None);
+  }
 
   #[test]
   fn paint() {

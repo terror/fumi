@@ -1,4 +1,9 @@
-(export cursor put width)
+(export clip cursor put width)
+
+; draws only inside this part of the screen from now on, and counts from its
+; corner
+(define (clip x y width height)
+  (clip-screen x y width height))
 
 ; shows the cursor at a place on the screen
 (define (cursor x y)

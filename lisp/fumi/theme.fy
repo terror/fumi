@@ -3,6 +3,7 @@
 (define styles
   {comment: "bright-black"
    constant: "cyan"
+   divider: "bright-black"
    function: "blue"
    heading: "bold blue"
    keyword: "magenta"
@@ -11,6 +12,7 @@
    prompt: "bold"
    region: "reverse"
    status: "reverse"
+   status-other: "reverse bright-black"
    string: "green"
    text: ""
    type: "yellow"})

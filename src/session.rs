@@ -11,6 +11,7 @@ const SCRIPTS: &[(&str, &str)] = &[
   ("fumi/search", include_str!("../lisp/fumi/search.fy")),
   ("fumi/theme", include_str!("../lisp/fumi/theme.fy")),
   ("fumi/view", include_str!("../lisp/fumi/view.fy")),
+  ("fumi/windows", include_str!("../lisp/fumi/windows.fy")),
 ];
 
 pub(crate) struct Session {
@@ -48,7 +49,11 @@ impl Session {
     });
 
     if let Err(error) = result {
-      self.screen.borrow_mut().put(
+      let mut screen = self.screen.borrow_mut();
+
+      screen.clip(Region::new(width, height));
+
+      screen.put(
         (0, to_i64(height) - 1),
         0,
         &Self::message(&error),
@@ -186,9 +191,20 @@ impl Session {
   }
 
   fn screen_package(screen: &Rc<RefCell<Screen>>) -> Package {
-    let [cursor, put] = [(); 2].map(|()| screen.clone());
+    let [clip, cursor, put] = [(); 3].map(|()| screen.clone());
 
     Package::new("fumi/screen", include_str!("../lisp/fumi/screen.fy"))
+      .function(
+        "clip-screen",
+        move |x: i64, y: i64, width: i64, height: i64| {
+          clip.borrow_mut().clip(Region {
+            height,
+            width,
+            x,
+            y,
+          });
+        },
+      )
       .function("place-cursor", move |x: i64, y: i64| {
         cursor.borrow_mut().place_cursor(x, y);
       })
@@ -683,5 +699,97 @@ mod tests {
       | scratch +                    text  1:4
       |
     "});
+  }
+
+  #[test]
+  fn windows() {
+    let test = Test::new(&[("foo", "foo\nbar\nbaz"), ("bar", "bar")]);
+
+    test
+      .open("bar")
+      .open("foo")
+      .keys("down ctrl-x 2 up enter ctrl-x o")
+      .text("x")
+      .screen(indoc! {"
+        | 1
+        | 2 foo
+        | foo +                        text  2:1
+        | 3 xbar
+        | foo +                        text  3:2
+        |
+      "})
+      .keys("ctrl-x 3 ctrl-x b tab enter")
+      .screen(indoc! {"
+        | 1
+        | 2 foo
+        | foo +                        text  2:1
+        | 1 bar             │ 3 xbar
+        | bar     text  1:1 │ foo +    text  3:2
+        |
+      "})
+      .keys("ctrl-x k")
+      .screen(indoc! {"
+        | 1
+        | 2 foo
+        | foo +                        text  2:1
+        | 3 xbar            │ 3 xbar
+        | foo +   text  3:2 │ foo +    text  3:2
+        |
+      "})
+      .keys("ctrl-x 0")
+      .screen(indoc! {"
+        | 1
+        | 2 foo
+        | foo +                        text  2:1
+        | 3 xbar
+        | foo +                        text  3:2
+        |
+      "})
+      .keys("ctrl-x 1 ctrl-x 0")
+      .screen(indoc! {"
+        | 3 xbar
+        | 4 baz
+        |
+        |
+        | foo +                        text  3:2
+        |this is the only window
+      "});
+  }
+
+  #[test]
+  fn windows_on_a_closed_file() {
+    Test::new(&[("foo", "foo")])
+      .open("foo")
+      .keys("ctrl-x 3 ctrl-x k ctrl-x o")
+      .screen(indoc! {"
+        | 1                 │ 1
+        |                   │
+        |                   │
+        |                   │
+        | scratch text  1:1 │ scratch  text  1:1
+        |
+      "});
+  }
+
+  #[test]
+  fn same_name_in_two_folders() {
+    let test = Test::new(&[("foo", "foo")]);
+
+    fs::create_dir(test.folder.join("bar")).unwrap();
+    fs::write(test.folder.join("bar/foo"), "bar").unwrap();
+
+    test
+      .open("foo")
+      .open("bar/foo")
+      .open("foo")
+      .keys("ctrl-x b tab enter")
+      .screen(indoc! {"
+        | 1 bar
+        |
+        |
+        |
+        | foo                          text  1:1
+        |
+      "});
   }
 }

@@ -6,11 +6,11 @@
   Document
   add-document
   current
-  find-document
   message
   open-documents
   remove-document
   say
+  show-document
   title
   update)
 
@@ -29,18 +29,6 @@
 ; the document you are looking at
 (define (current)
   (first documents))
-
-; shows the open document with this path or name, or gives `nil`
-(define (find-document name)
-  (define found
-    (find documents
-      (fn (document) (or (= document.path name) (= (title document) name)))))
-  (when found
-    (set! documents
-      [found
-       & (filter documents
-           (fn (document) (not (= document.buffer found.buffer))))])
-    found))
 
 ; what the last line says
 (define (message)
@@ -64,6 +52,13 @@
 ; shows some text on the last line
 (define (say text)
   (set! note text))
+
+; makes a document that is open the current one
+(define (show-document document)
+  (set! documents
+    [document
+     & (filter documents
+         (fn (other) (not (= other.buffer document.buffer))))]))
 
 ; the short name of a document
 (define (title document)

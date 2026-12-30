@@ -27,6 +27,8 @@ cargo install --git https://github.com/terror/fumi
 | --- | --- |
 | `ctrl-x ctrl-f`, `ctrl-x ctrl-s`, `ctrl-x ctrl-w` | open, save, save as |
 | `ctrl-x b`, `ctrl-x k` | switch to another file, close this one |
+| `ctrl-x 2`, `ctrl-x 3`, `ctrl-x o` | split below, split to the right, go to the next window |
+| `ctrl-x 0`, `ctrl-x 1` | close this window, close all the others |
 | `ctrl-a`, `ctrl-e`, `alt-b`, `alt-f`, `alt-<`, `alt->` | move by line, by word, to either end |
 | `ctrl-space`, `ctrl-w`, `alt-w`, `ctrl-y` | select, cut, copy, paste |
 | `ctrl-k` | cut the rest of the line |

@@ -19,6 +19,7 @@ use {
   history::History,
   key::Key,
   output::Output,
+  region::Region,
   ropey::Rope,
   screen::Screen,
   session::Session,
@@ -51,6 +52,7 @@ mod glyph;
 mod history;
 mod key;
 mod output;
+mod region;
 mod screen;
 mod session;
 mod style;

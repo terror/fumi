@@ -1,9 +1,10 @@
 (import fumi/buffer)
 (import fumi/edit only: [region])
-(import fumi/editor only: [current message title update])
+(import fumi/editor only: [message title update])
 (import fumi/prompt only: [active? prompt-text])
 (import fumi/screen)
 (import fumi/theme only: [style])
+(import fumi/windows)
 (import fy/regex)
 (import fy/text)
 
@@ -51,13 +52,13 @@
           (put-part line start end y origin "region")))
     _ => nil))
 
-(define (put-status document line column width y)
+(define (put-status document line column width y look)
   (define mark (if (buffer.changed? document.buffer) "+" " "))
   (define left " {(title document)} {mark}")
   (define right "{document.mode.name}  {(+ line 1)}:{(+ column 1)} ")
-  (screen.put 0 y (text.repeat " " width) style: (style "status"))
-  (screen.put 0 y left style: (style "status"))
-  (screen.put (- width (screen.width right)) y right style: (style "status")))
+  (screen.put 0 y (text.repeat " " width) style: look)
+  (screen.put 0 y left style: look)
+  (screen.put (- width (screen.width right)) y right style: look))
 
 (define (put-message y)
   (if (active?)
@@ -68,10 +69,13 @@
       (screen.cursor end y))
     (screen.put 0 y (message) style: (style "message"))))
 
-; draws everything
-(define (show width height)
-  (define rows (- height 2))
-  (define document (current))
+(define (put-divider {x: y: height:})
+  (screen.clip (- x 1) y 1 height)
+  (for (row (range 0 height))
+    (screen.put 0 row "│" style: (style "divider"))))
+
+(define (put-window {document: focused?: x: y: width: height:})
+  (define rows (- height 1))
   (define content document.buffer)
   (define line (buffer.line-of content document.point))
   (define column (buffer.column content document.point))
@@ -79,21 +83,33 @@
   (define count (buffer.line-count content))
   (define gutter (+ (length (string count)) 2))
   (define left (max 0 (+ (- column (- width gutter)) 1)))
-  (define selected (region))
-  (update top:)
-  (for (y (range 0 (max 0 (min rows (- count top)))))
-    (define number (+ top y))
+  (define selected (and focused? (region)))
+  (screen.clip x y width height)
+  (for (row (range 0 (max 0 (min rows (- count top)))))
+    (define number (+ top row))
     (define text-here (buffer.line content number))
     (define origin (- gutter left))
-    (put-line text-here y origin document.mode.rules)
+    (put-line text-here row origin document.mode.rules)
     (put-region text-here
       (buffer.line-start content number)
-      y
+      row
       origin
       selected)
-    (screen.put 0 y
+    (screen.put 0 row
       (string (text.pad-left (string (+ number 1)) (- gutter 1)) " ")
       style: (style "line-number")))
-  (screen.cursor (+ gutter (- column left)) (- line top))
-  (put-status document line column width rows)
-  (put-message (+ rows 1)))
+  (when focused?
+    (update top:)
+    (screen.cursor (+ gutter (- column left)) (- line top)))
+  (put-status document line column width rows
+    (style (if focused? "status" "status-other"))))
+
+; draws everything
+(define (show width height)
+  (define rows (- height 1))
+  (for (place (windows.places width rows))
+    (when (> place.x 0)
+      (put-divider place))
+    (put-window place))
+  (screen.clip 0 0 width height)
+  (put-message rows))

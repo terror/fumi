@@ -3,16 +3,17 @@
 (import fumi/editor
   only: [add-document
          current
-         find-document
          open-documents
          remove-document
          say
+         show-document
          title
          update])
 (import fumi/modes only: [mode-for])
 (import fumi/move)
 (import fumi/prompt only: [ask])
 (import fumi/search only: [search search-back])
+(import fumi/windows)
 (import fy/files)
 (import fy/path)
 
@@ -20,8 +21,10 @@
 
 ; shows a file, or starts one if there is nothing at the path
 (define (open name)
+  (define shown
+    (find (open-documents) (fn (document) (= document.path name))))
   (cond
-    (find-document name) => nil
+    shown => (show-document shown)
     (files.folder? name) => (error "`{name}` is a folder")
     else =>
       (add-document (if (files.exists? name) (files.read name) "")
@@ -61,13 +64,24 @@
   (define document (current))
   (if (nil? document.path) (save-as) (write-to document.path)))
 
+; the title of a document, or its path if another one has the same title
+(define (unique-name document)
+  (define same
+    (filter (open-documents)
+      (fn (other) (= (title other) (title document)))))
+  (if (= (length same) 1)
+    (title document)
+    (or document.path (title document))))
+
 (define (switch)
   (define [_ & others] (open-documents))
-  (define names (map others title))
+  (define names (map others unique-name))
   (ask "switch to: "
     (fn (name)
-      (unless (find-document (if (empty? name) (get names 0 "") name))
-        (say "`{name}` isn't open")))
+      (define wanted (if (empty? name) (get names 0 "") name))
+      (define found
+        (find others (fn (document) (= (unique-name document) wanted))))
+      (if found (show-document found) (say "`{name}` isn't open")))
     complete: (fn (_) names)))
 
 (define (close)
@@ -85,6 +99,7 @@
    "buffer-end": move.buffer-end
    "buffer-start": move.buffer-start
    "close": close
+   "close-window": windows.close-window
    "copy-region": edit.copy-region
    "cut-line": edit.cut-line
    "cut-region": edit.cut-region
@@ -100,7 +115,9 @@
    "line-start": move.line-start
    "mark-all": edit.mark-all
    "newline": edit.newline
+   "only-window": windows.only-window
    "open": visit
+   "other-window": windows.other-window
    "page-down": move.page-down
    "page-up": move.page-up
    "paste": edit.paste
@@ -110,6 +127,8 @@
    "search": search
    "search-back": search-back
    "set-mark": edit.set-mark
+   "split-below": windows.split-below
+   "split-right": windows.split-right
    "switch": switch
    "undo": edit.undo
    "up": move.up})

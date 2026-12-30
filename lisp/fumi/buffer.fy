@@ -1,4 +1,6 @@
 (export
+  anchor
+  anchored
   changed?
   checkpoint
   close
@@ -16,10 +18,19 @@
   position
   previous
   redo
+  release
   replace
   saved
   slice
   undo)
+
+; remembers a position, which then moves along with the text around it
+(define (anchor buffer position)
+  (buffer-anchor buffer position))
+
+; where an anchor is now, or `nil` if it was released
+(define (anchored buffer anchor)
+  (buffer-anchored buffer anchor))
 
 ; whether a buffer has changed since it was saved
 (define (changed? buffer)
@@ -88,6 +99,10 @@
 ; does what was undone again and says where, or gives `nil`
 (define (redo buffer)
   (buffer-redo buffer))
+
+; forgets an anchor
+(define (release buffer anchor)
+  (buffer-release buffer anchor))
 
 ; puts text in place of what is there and says where it ends
 (define (replace buffer start end text)
